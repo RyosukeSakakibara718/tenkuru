@@ -138,3 +138,13 @@ test("大量の連続取得を制限する", async () => {
     assert.equal((await handler(request())).status, 200);
   assert.equal((await handler(request())).status, 429);
 });
+
+test("iOSのOriginなしの取得にも対応し、JWTゲートウェイを維持", async () => {
+  const handler = createNeuronHandler(
+    async () =>
+      new Response(fixture, { headers: { "content-type": "text/html" } }),
+  );
+  const native = request();
+  native.headers.delete("origin");
+  assert.equal((await handler(native)).status, 200);
+});

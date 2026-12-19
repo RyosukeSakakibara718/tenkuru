@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from "react";
 import {
+  Link2,
   Layers,
   Globe2,
   UserRound,
@@ -63,6 +64,7 @@ import {
 import { engine, preview, coverNames, searchCards } from "./catalog";
 import { DeckEditor } from "./DeckEditor";
 import { ImportDialog } from "./ImportDialog";
+import { ShareDialog } from "./ShareDialog";
 import { RouteEditor } from "./RouteEditor";
 import { Playback } from "./Playback";
 import { read, write, download } from "./storage";
@@ -126,6 +128,8 @@ export default function App() {
     [editingRoute, setEditingRoute] = useState(null),
     [playing, setPlaying] = useState(null),
     [importing, setImporting] = useState(false),
+    [share, setShare] = useState(null),
+    [importURL, setImportURL] = useState(""),
     [create, setCreate] = useState(false),
     [login, setLogin] = useState(false),
     [publishing, setPublishing] = useState(null),
@@ -148,8 +152,15 @@ export default function App() {
       if (tabNames[next]) {
         setTab(next);
         setDeckID(null);
+      } else if (
+        /^[A-Za-z0-9_-]{16}$/.test(next) ||
+        /^(route|deck)=/.test(next)
+      ) {
+        setImportURL(location.href);
+        setImporting(true);
       }
     };
+    go();
     window.addEventListener("hashchange", go);
     return () => window.removeEventListener("hashchange", go);
   }, []);
@@ -399,10 +410,23 @@ export default function App() {
       {playing && <Playback {...playing} onClose={() => setPlaying(null)} />}
       {importing && (
         <ImportDialog
-          onClose={() => setImporting(false)}
+          key={importURL || "manual"}
+          initialURL={importURL}
+          onPlay={(record) => {
+            setImporting(false);
+            setImportURL("");
+            navigate("library");
+            play(record, true);
+          }}
+          onClose={() => {
+            setImporting(false);
+            setImportURL("");
+            navigate("library");
+          }}
           onDone={async (library) => {
             await store.update((current) => mergeLibraries(library, current));
             setImporting(false);
+            setImportURL("");
             navigate("library");
             notify("ライブラリに取り込みました");
           }}
@@ -431,9 +455,30 @@ export default function App() {
           }}
         />
       )}
+      {share && <ShareDialog {...share} onClose={() => setShare(null)} />}
       {menu && (
         <Modal title={menu.row.title} onClose={() => setMenu(null)}>
           <div className="menu-list">
+            <button
+              onClick={() => {
+                setShare({
+                  kind:
+                    menu.kind === "deck"
+                      ? "deck"
+                      : menu.row.definition?.part
+                        ? "part"
+                        : "route",
+                  data:
+                    menu.kind === "deck"
+                      ? { ...menu.row.recipe, title: menu.row.title }
+                      : routeWithDeck(menu.row, store.library),
+                });
+                setMenu(null);
+              }}
+            >
+              <Link2 />
+              共有リンク
+            </button>
             <button
               onClick={() => {
                 menu.kind === "deck"

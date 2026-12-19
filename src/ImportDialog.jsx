@@ -1,5 +1,5 @@
-import React, { useState } from "react";
-import { ArrowLeft, Link2, Upload } from "lucide-react";
+import React, { useState, useEffect } from "react";
+import { ArrowLeft, Link2, Upload, Play } from "lucide-react";
 import {
   Button,
   Modal,
@@ -15,14 +15,19 @@ import { fetchNeuronDeck } from "./cloud";
 import { isNeuronURL, normalizeNeuronURL } from "./neuron-url";
 import { neuronLibrary } from "./neuron-import";
 
-export function ImportDialog({ onClose, onDone }) {
-  const [text, setText] = useState(""),
+import { readSharedLink, sharedToken } from "./shared-link";
+
+export function ImportDialog({ onClose, onDone, initialURL = "", onPlay }) {
+  const [text, setText] = useState(initialURL),
     [mode, setMode] = useState("url"),
     [error, setError] = useState(""),
     [busy, setBusy] = useState(false),
     [preview, setPreview] = useState(null),
     [zone, setZone] = useState("deck");
   const catalog = useCatalog();
+  useEffect(() => {
+    if (initialURL) submit();
+  }, []);
   async function submit() {
     setBusy(true);
     setError("");
@@ -33,7 +38,13 @@ export function ImportDialog({ onClose, onDone }) {
         await onDone(preview.library);
         return;
       }
-      if (isNeuronURL(text)) {
+      if (sharedToken(text)) {
+        const content = await readSharedLink(text);
+        setPreview({
+          library: parseImport(JSON.stringify(content.data), catalog.cards),
+          unknown: [],
+        });
+      } else if (isNeuronURL(text)) {
         const recipe = await fetchNeuronDeck(normalizeNeuronURL(text));
         setPreview(neuronLibrary(recipe, catalog.cards));
       } else
@@ -154,7 +165,14 @@ export function ImportDialog({ onClose, onDone }) {
                 {preview.library.routes.length}件
               </p>
               {preview.library.routes.slice(0, 10).map((r) => (
-                <p key={r.id}>{r.title}</p>
+                <div key={r.id}>
+                  <p>{r.title}</p>
+                  {onPlay && (
+                    <Button icon={Play} onClick={() => onPlay(r)}>
+                      再生する
+                    </Button>
+                  )}
+                </div>
               ))}
             </Section>
           )}

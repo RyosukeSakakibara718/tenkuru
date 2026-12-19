@@ -149,7 +149,7 @@ export function createNeuronHandler(fetcher = fetch) {
           "Access-Control-Allow-Methods": "POST, OPTIONS",
         },
       });
-    if (!origins.has(origin))
+    if (origin !== null && !origins.has(origin))
       return reply(403, { error: "このページからは読み込めません。" });
     if (request.method === "OPTIONS") return reply(200, {});
     if (request.method !== "POST")

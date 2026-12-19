@@ -3250,3 +3250,5 @@ summary:focus-visible {
   font-size: 0.88rem;
   line-height: 1.65;
 }
+
+.share-url { width:100%; box-sizing:border-box; font-size:13px; padding:14px; border:1px solid var(--line, #dce3df); border-radius:12px; margin:4px 0 14px; }

@@ -56,3 +56,9 @@ AppleのWeb用Services ID・OAuth秘密鍵がSupabaseに未設定なので、初
 ## サポート
 
 `public/contact.html` の非公開フォームと既存のSupabase Edge Functionを維持しています。`public/about.html` は紹介ページです。フォームの管理用権限や秘密鍵をクライアントへ埋め込まないでください。
+
+## 短い共有リンク
+
+デッキ・展開・パーツのメニューに「共有リンク」を追加。`https://ryosukesakakibara718.github.io/tenkuru/#<16文字ID>`（全64文字）で作成時点の内容を共有します。リンクを知っている人は閲覧・取り込みでき、みんなの投稿の公開設定とは独立しています。同じ内容のリンクは再利用し、従来の `#route=` / `#deck=` リンクも読み込めます。
+
+バックエンド: `supabase/migrations/202612200002_shared_links.sql` と `supabase/functions/share-link/index.ts`。RLSでテーブル直接アクセスを禁止し、読取RPCはID一致の1件だけを返します。生成関数はJWTゲートウェイを有効にし、本文サイズ・日次件数を制限します。iOSはOriginなしでニューロン取り込み・短いリンクの生成/読込に対応します。
