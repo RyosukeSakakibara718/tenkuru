@@ -31,6 +31,12 @@ export function normalizeNeuronURL(value) {
     dno,
     request_locale: "ja",
   }).toString();
+  const deckCode = url.searchParams.get("deck_code");
+  if (deckCode !== null) {
+    if (!/^[A-Za-z0-9_-]{1,64}$/.test(deckCode))
+      throw Error("デッキコードが正しくありません。共有URLをコピーし直してください。");
+    canonical.searchParams.set("deck_code", deckCode);
+  }
   return canonical.href;
 }
 

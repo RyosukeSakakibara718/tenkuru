@@ -148,3 +148,9 @@ test("iOSのOriginなしの取得にも対応し、JWTゲートウェイを維�
   native.headers.delete("origin");
   assert.equal((await handler(native)).status, 200);
 });
+
+test("デッキコードが必要な共有URLではdeck_codeを残し、セッション情報は送らない", () => {
+  const url = normalizeNeuronURL("https://www.db.yugioh-card.com/yugiohdb/member_deck.action?ope=1&wname=MemberDeck&ytkn=ignored-session&cgid=d5d085c68f4a02867bfbf6306eb5afa9&dno=1171&request_locale=ja&deck_code=1t1d2t2");
+  assert.equal(url, "https://www.db.yugioh-card.com/yugiohdb/member_deck.action?cgid=d5d085c68f4a02867bfbf6306eb5afa9&dno=1171&request_locale=ja&deck_code=1t1d2t2");
+  assert.throws(() => normalizeNeuronURL(url.replace("1t1d2t2", "bad%20code")));
+});
