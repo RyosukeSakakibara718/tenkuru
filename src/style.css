@@ -3188,3 +3188,15 @@ summary:focus-visible {
 .full-art .card-art img {
   object-fit: contain;
 }
+@media (max-height: 550px) and (orientation: landscape) {
+  .play-layout .board {
+    width: min(100%, calc((100dvh - 160px) * 1.18));
+    max-width: 400px;
+  }
+  .play-layout .board-slot {
+    max-height: none;
+  }
+  .play-layout .board-hand > div > div {
+    max-width: 30px;
+  }
+}
