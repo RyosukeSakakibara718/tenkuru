@@ -3200,3 +3200,19 @@ summary:focus-visible {
     max-width: 30px;
   }
 }
+@media (max-height: 550px) and (orientation: landscape) {
+  .play-layout .pile > span:last-child {
+    gap: 1px;
+    padding: 2px;
+    line-height: 1.15;
+  }
+  .play-layout .pile svg {
+    display: none;
+  }
+  .play-layout .pile small {
+    font-size: 0.5rem;
+  }
+  .play-layout .pile b {
+    font-size: 0.68rem;
+  }
+}
