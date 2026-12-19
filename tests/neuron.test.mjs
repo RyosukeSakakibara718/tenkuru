@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { normalizeNeuronURL } from "../src/neuron-url.js";
+import { normalizeNeuronURL, neuronSource } from "../src/neuron-url.js";
 import { parseNeuronDeck, createNeuronHandler } from "../server/neuron.js";
 import { neuronLibrary } from "../src/neuron-import.js";
 import { parseImport } from "../src/model.js";
@@ -150,7 +150,46 @@ test("iOSのOriginなしの取得にも対応し、JWTゲートウェイを維�
 });
 
 test("デッキコードが必要な共有URLではdeck_codeを残し、セッション情報は送らない", () => {
-  const url = normalizeNeuronURL("https://www.db.yugioh-card.com/yugiohdb/member_deck.action?ope=1&wname=MemberDeck&ytkn=ignored-session&cgid=d5d085c68f4a02867bfbf6306eb5afa9&dno=1171&request_locale=ja&deck_code=1t1d2t2");
-  assert.equal(url, "https://www.db.yugioh-card.com/yugiohdb/member_deck.action?cgid=d5d085c68f4a02867bfbf6306eb5afa9&dno=1171&request_locale=ja&deck_code=1t1d2t2");
+  const url = normalizeNeuronURL(
+    "https://www.db.yugioh-card.com/yugiohdb/member_deck.action?ope=1&wname=MemberDeck&ytkn=ignored-session&cgid=d5d085c68f4a02867bfbf6306eb5afa9&dno=1171&request_locale=ja&deck_code=1t1d2t2",
+  );
+  assert.equal(
+    url,
+    "https://www.db.yugioh-card.com/yugiohdb/member_deck.action?cgid=d5d085c68f4a02867bfbf6306eb5afa9&dno=1171&request_locale=ja&deck_code=1t1d2t2",
+  );
   assert.throws(() => normalizeNeuronURL(url.replace("1t1d2t2", "bad%20code")));
+});
+
+test("URLとページのデッキコードを保存し、旧データでもコピーと元ページのリンクを出せる", () => {
+  const direct = parseNeuronDeck(fixture, url + "&deck_code=1t1d2t2");
+  assert.equal(direct.source.deckCode, "1t1d2t2");
+  const fromPage = parseNeuronDeck(
+    `<meta property="og:url" content="${url}&amp;deck_code=page123">` + fixture,
+    url,
+  );
+  assert.equal(fromPage.source.deckCode, "page123");
+  const imported = neuronLibrary(fromPage, []).library.decks[0];
+  assert.equal(imported.recipe.source.deckCode, "page123");
+  assert.equal(
+    new URL(imported.recipe.source.url).searchParams.get("deck_code"),
+    "page123",
+  );
+  assert.equal(
+    neuronSource({ source: { kind: "neuron", url: url + "&deck_code=old123" } })
+      .deckCode,
+    "old123",
+  );
+  assert.equal(
+    neuronSource({ source: { kind: "neuron", url: "https://evil.test/" } }),
+    null,
+  );
+  assert.equal(neuronSource({ source: { kind: "other", url } }), null);
+});
+test("別のデッキのページ情報からコードを採用しない", () => {
+  const recipe = parseNeuronDeck(
+    `<meta property="og:url" content="${url.replace("dno=7", "dno=9")}&amp;deck_code=other">` +
+      fixture,
+    url,
+  );
+  assert.equal(recipe.source.deckCode, undefined);
 });

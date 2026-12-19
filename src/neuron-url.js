@@ -34,7 +34,9 @@ export function normalizeNeuronURL(value) {
   const deckCode = url.searchParams.get("deck_code");
   if (deckCode !== null) {
     if (!/^[A-Za-z0-9_-]{1,64}$/.test(deckCode))
-      throw Error("デッキコードが正しくありません。共有URLをコピーし直してください。");
+      throw Error(
+        "デッキコードが正しくありません。共有URLをコピーし直してください。",
+      );
     canonical.searchParams.set("deck_code", deckCode);
   }
   return canonical.href;
@@ -47,5 +49,22 @@ export function isNeuronURL(value) {
     );
   } catch {
     return false;
+  }
+}
+
+export function neuronSource(recipe) {
+  if (recipe?.source?.kind !== "neuron") return null;
+  try {
+    const url = new URL(normalizeNeuronURL(recipe.source.url));
+    const stored = recipe.source.deckCode;
+    const deckCode =
+      url.searchParams.get("deck_code") ||
+      (typeof stored === "string" && /^[A-Za-z0-9_-]{1,64}$/.test(stored)
+        ? stored
+        : null);
+    if (deckCode) url.searchParams.set("deck_code", deckCode);
+    return { kind: "neuron", url: url.href, ...(deckCode ? { deckCode } : {}) };
+  } catch {
+    return null;
   }
 }

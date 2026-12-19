@@ -14,6 +14,7 @@ import { parseImport, expanded, total } from "./model";
 import { fetchNeuronDeck } from "./cloud";
 import { isNeuronURL, normalizeNeuronURL } from "./neuron-url";
 import { neuronLibrary } from "./neuron-import";
+import { NeuronSource } from "./NeuronSource";
 
 import { readSharedLink, sharedToken } from "./shared-link";
 
@@ -134,6 +135,7 @@ export function ImportDialog({ onClose, onDone, initialURL = "", onPlay }) {
                   ニューロンから取得しました。非公開のデッキとして追加します。
                 </p>
               )}
+              <NeuronSource recipe={deck.recipe} />
               {!!preview.unknown.length && (
                 <p className="import-notice">
                   画像未登録のカードが{preview.unknown.length}

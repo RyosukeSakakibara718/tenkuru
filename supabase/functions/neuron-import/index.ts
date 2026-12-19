@@ -35,7 +35,9 @@ export function normalizeNeuronURL(value) {
   const deckCode = url.searchParams.get("deck_code");
   if (deckCode !== null) {
     if (!/^[A-Za-z0-9_-]{1,64}$/.test(deckCode))
-      throw Error("デッキコードが正しくありません。共有URLをコピーし直してください。");
+      throw Error(
+        "デッキコードが正しくありません。共有URLをコピーし直してください。",
+      );
     canonical.searchParams.set("deck_code", deckCode);
   }
   return canonical.href;
@@ -48,6 +50,23 @@ export function isNeuronURL(value) {
     );
   } catch {
     return false;
+  }
+}
+
+export function neuronSource(recipe) {
+  if (recipe?.source?.kind !== "neuron") return null;
+  try {
+    const url = new URL(normalizeNeuronURL(recipe.source.url));
+    const stored = recipe.source.deckCode;
+    const deckCode =
+      url.searchParams.get("deck_code") ||
+      (typeof stored === "string" && /^[A-Za-z0-9_-]{1,64}$/.test(stored)
+        ? stored
+        : null);
+    if (deckCode) url.searchParams.set("deck_code", deckCode);
+    return { kind: "neuron", url: url.href, ...(deckCode ? { deckCode } : {}) };
+  } catch {
+    return null;
   }
 }
 
@@ -106,10 +125,36 @@ export function parseNeuronDeck(html, sourceURL) {
   }
   if (!Object.values(cards).flat().length)
     throw Error("このデッキにはカードが登録されていません。");
+  const canonical = new URL(normalizeNeuronURL(sourceURL));
+  let deckCode = canonical.searchParams.get("deck_code");
+  if (!deckCode) {
+    try {
+      const pageURL = new URL(
+        normalizeNeuronURL(
+          document
+            .querySelector('meta[property="og:url"]')
+            ?.getAttribute("content"),
+        ),
+      );
+      if (
+        ["cgid", "dno"].every(
+          (key) =>
+            pageURL.searchParams.get(key) === canonical.searchParams.get(key),
+        )
+      )
+        deckCode = pageURL.searchParams.get("deck_code");
+    } catch {
+      /* Metadata is optional; never follow a URL supplied by the page. */
+    }
+  }
   return {
     title: title.slice(0, 120),
     cards,
-    source: { kind: "neuron", url: normalizeNeuronURL(sourceURL) },
+    source: {
+      kind: "neuron",
+      url: canonical.href,
+      ...(deckCode ? { deckCode } : {}),
+    },
   };
 }
 

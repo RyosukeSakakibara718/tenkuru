@@ -53,10 +53,36 @@ export function parseNeuronDeck(html, sourceURL) {
   }
   if (!Object.values(cards).flat().length)
     throw Error("このデッキにはカードが登録されていません。");
+  const canonical = new URL(normalizeNeuronURL(sourceURL));
+  let deckCode = canonical.searchParams.get("deck_code");
+  if (!deckCode) {
+    try {
+      const pageURL = new URL(
+        normalizeNeuronURL(
+          document
+            .querySelector('meta[property="og:url"]')
+            ?.getAttribute("content"),
+        ),
+      );
+      if (
+        ["cgid", "dno"].every(
+          (key) =>
+            pageURL.searchParams.get(key) === canonical.searchParams.get(key),
+        )
+      )
+        deckCode = pageURL.searchParams.get("deck_code");
+    } catch {
+      /* Metadata is optional; never follow a URL supplied by the page. */
+    }
+  }
   return {
     title: title.slice(0, 120),
     cards,
-    source: { kind: "neuron", url: normalizeNeuronURL(sourceURL) },
+    source: {
+      kind: "neuron",
+      url: canonical.href,
+      ...(deckCode ? { deckCode } : {}),
+    },
   };
 }
 

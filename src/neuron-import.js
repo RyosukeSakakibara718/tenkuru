@@ -1,5 +1,5 @@
 import { emptyLibrary, newDeck, normalize } from "./model.js";
-import { normalizeNeuronURL } from "./neuron-url.js";
+import { neuronSource } from "./neuron-url.js";
 
 export function neuronLibrary(recipe, catalog) {
   if (!recipe?.title || !recipe?.cards)
@@ -24,10 +24,8 @@ export function neuronLibrary(recipe, catalog) {
       return { name: name || row.name, count: row.count };
     });
   }
-  deck.recipe.source = {
-    kind: "neuron",
-    url: normalizeNeuronURL(recipe.source?.url),
-  };
+  deck.recipe.source = neuronSource(recipe);
+  if (!deck.recipe.source) throw Error("取り込み元のURLを確認してください。");
   return {
     library: { ...emptyLibrary(), decks: [deck] },
     unknown: [...new Set(unknown)],

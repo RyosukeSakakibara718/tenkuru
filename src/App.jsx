@@ -65,6 +65,7 @@ import { engine, preview, coverNames, searchCards } from "./catalog";
 import { DeckEditor } from "./DeckEditor";
 import { ImportDialog } from "./ImportDialog";
 import { ShareDialog } from "./ShareDialog";
+import { NeuronSource } from "./NeuronSource";
 import { RouteEditor } from "./RouteEditor";
 import { Playback } from "./Playback";
 import { read, write, download } from "./storage";
@@ -792,6 +793,7 @@ function DeckDetail({
           onClick={() => onMenu("deck", deck)}
         />
       </div>
+      <NeuronSource recipe={deck.recipe} />
       <Segments
         items={[
           ["deck", "デッキ"],
@@ -1134,6 +1136,7 @@ function PublicDetail({ post, onClose, onPlay, onSaved }) {
           </div>
           {detail.recipe ? (
             <>
+              <NeuronSource recipe={detail.recipe} />
               {[
                 ["deck", "メインデッキ"],
                 ["extra", "EXデッキ"],
