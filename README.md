@@ -3,7 +3,7 @@
 テンクルの紹介・サポート・プライバシー情報を掲載するGitHub Pagesサイト。
 
 - 公開サイト: https://ryosukesakakibara718.github.io/tenkuru/
-- サポート: このリポジトリのIssueフォーム（公開）
+- サポート: contact.html の非公開フォーム（Supabaseで管理）
 - 配信: `codex/landing` ブランチのルートをGitHub Pagesで配信
 
 このリポジトリにはiOSアプリのソース、認証情報、利用者データを含めません。
