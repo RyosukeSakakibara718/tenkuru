@@ -1,0 +1,45 @@
+export function normalizeNeuronURL(value) {
+  let url;
+  try {
+    url = new URL(String(value).trim());
+  } catch {
+    throw Error("ニューロンのデッキ共有URLを貼り付けてください。");
+  }
+  if (
+    !["https:", "http:"].includes(url.protocol) ||
+    !["www.db.yugioh-card.com", "db.yugioh-card.com"].includes(url.hostname) ||
+    url.port ||
+    url.username ||
+    url.password ||
+    url.pathname !== "/yugiohdb/member_deck.action"
+  )
+    throw Error("ニューロンの公開デッキの共有URLに対応しています。");
+  const cgid = url.searchParams.get("cgid"),
+    dno = url.searchParams.get("dno");
+  if (
+    !/^[a-f0-9]{16,128}$/i.test(cgid || "") ||
+    !/^[1-9]\d{0,5}$/.test(dno || "")
+  )
+    throw Error(
+      "デッキを特定できません。ニューロンの「共有」からURLをコピーしてください。",
+    );
+  const canonical = new URL(
+    "https://www.db.yugioh-card.com/yugiohdb/member_deck.action",
+  );
+  canonical.search = new URLSearchParams({
+    cgid,
+    dno,
+    request_locale: "ja",
+  }).toString();
+  return canonical.href;
+}
+
+export function isNeuronURL(value) {
+  try {
+    return ["www.db.yugioh-card.com", "db.yugioh-card.com"].includes(
+      new URL(String(value).trim()).hostname,
+    );
+  } catch {
+    return false;
+  }
+}

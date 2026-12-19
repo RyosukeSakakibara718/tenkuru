@@ -1,16 +1,40 @@
 import { createClient } from "@supabase/supabase-js";
-export const cloud = createClient(
-  "https://rkqylpefkzdzrvhkutny.supabase.co",
-  "sb_publishable_8i8D_yzFA8N2Rnu8dwl3wQ_o5bjAmmb",
-  {
-    auth: {
-      flowType: "pkce",
-      persistSession: true,
-      autoRefreshToken: true,
-      detectSessionInUrl: true,
-    },
+const projectURL = "https://rkqylpefkzdzrvhkutny.supabase.co";
+const publicKey = "sb_publishable_8i8D_yzFA8N2Rnu8dwl3wQ_o5bjAmmb";
+export const cloud = createClient(projectURL, publicKey, {
+  auth: {
+    flowType: "pkce",
+    persistSession: true,
+    autoRefreshToken: true,
+    detectSessionInUrl: true,
   },
-);
+});
+export async function fetchNeuronDeck(url) {
+  let response;
+  try {
+    response = await fetch(`${projectURL}/functions/v1/neuron-import`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        apikey: publicKey,
+        Authorization: `Bearer ${publicKey}`,
+      },
+      body: JSON.stringify({ url }),
+      signal: AbortSignal.timeout(18000),
+    });
+  } catch {
+    throw Error(
+      "デッキに接続できませんでした。通信状態を確認して再度お試しください。",
+    );
+  }
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok || !data.recipe)
+    throw Error(
+      data.error ||
+        "デッキを読み込めませんでした。少し待って再度お試しください。",
+    );
+  return data.recipe;
+}
 export async function rpc(name, args) {
   const { data, error } = await cloud.rpc(name, args);
   if (error) throw error;

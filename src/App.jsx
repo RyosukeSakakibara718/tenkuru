@@ -57,12 +57,12 @@ import {
   expanded,
   normalize,
   routeWithDeck,
-  parseImport,
   mergeLibraries,
   emptyLibrary,
 } from "./model";
 import { engine, preview, coverNames, searchCards } from "./catalog";
 import { DeckEditor } from "./DeckEditor";
+import { ImportDialog } from "./ImportDialog";
 import { RouteEditor } from "./RouteEditor";
 import { Playback } from "./Playback";
 import { read, write, download } from "./storage";
@@ -1228,68 +1228,6 @@ function VisibilityDialog({ kind, row, onClose, onLogin }) {
           {value === v && <Check />}
         </button>
       ))}
-    </Modal>
-  );
-}
-function ImportDialog({ onClose, onDone }) {
-  const [text, setText] = useState(""),
-    [error, setError] = useState(""),
-    [busy, setBusy] = useState(false),
-    catalog = useCatalog();
-  return (
-    <Modal
-      title="データを取り込む"
-      onClose={onClose}
-      footer={
-        <>
-          <ErrorLine>{error}</ErrorLine>
-          <Button
-            variant="primary"
-            icon={Upload}
-            disabled={!text.trim() || busy}
-            onClick={async () => {
-              setBusy(true);
-              try {
-                await onDone(parseImport(text, catalog.cards));
-              } catch (e) {
-                setError(e.message);
-              } finally {
-                setBusy(false);
-              }
-            }}
-          >
-            ライブラリに取り込む
-          </Button>
-        </>
-      }
-    >
-      <p className="muted">
-        iOS版の共有リンク・JSON、YDKファイル、またはカード名のリストを取り込めます。現在のライブラリに追加します。
-      </p>
-      <Field label="ファイルを選ぶ">
-        <input
-          type="file"
-          accept=".json,.ydk,.txt"
-          onChange={async (e) => {
-            const f = e.target.files[0];
-            if (f) {
-              if (f.size > 20 * 1024 * 1024) {
-                setError("20MB以下のファイルを選んでください。");
-                return;
-              }
-              setText(await f.text());
-            }
-          }}
-        />
-      </Field>
-      <Field label="共有リンク・JSON・カードリスト">
-        <textarea
-          rows={10}
-          value={text}
-          onChange={(e) => setText(e.target.value)}
-          placeholder={"#main\nカード名 ×3\n#extra\nカード名 ×1"}
-        />
-      </Field>
     </Modal>
   );
 }

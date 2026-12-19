@@ -199,7 +199,13 @@ export function parseImport(text, catalog = []) {
     const p = new URLSearchParams(u.hash.slice(1));
     if (p.has("route")) raw = p.get("route");
     else if (p.has("deck")) raw = p.get("deck");
-  } catch {}
+    else throw Error("URL_ONLY");
+  } catch (e) {
+    if (e.message === "URL_ONLY")
+      throw Error(
+        "この共有URLは読み込めません。ニューロンの公開デッキURL、またはテンクルの共有リンクを使ってください。",
+      );
+  }
   if (raw.startsWith("{") || raw.startsWith("[")) {
     const obj = JSON.parse(raw);
     if (obj.decks && obj.routes) return validateLibrary(obj);
